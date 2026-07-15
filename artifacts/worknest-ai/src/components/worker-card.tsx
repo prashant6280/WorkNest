@@ -1,88 +1,100 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Star, MapPin, Clock, ShieldCheck } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Link } from 'wouter';
+import { motion } from 'framer-motion';
 import type { WorkerSummary } from '@workspace/api-client-react';
 
 interface WorkerCardProps {
   worker: WorkerSummary;
   featured?: boolean;
+  index?: number;
 }
 
-export function WorkerCard({ worker, featured = false }: WorkerCardProps) {
+export function WorkerCard({ worker, index = 0 }: WorkerCardProps) {
   return (
-    <Card className={`overflow-hidden transition-all duration-300 hover:shadow-lg ${featured ? 'border-primary/20 bg-primary/5' : ''}`}>
-      <CardContent className="p-0">
-        <div className="p-6">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
-              <Avatar className="h-16 w-16 border-2 border-background shadow-sm">
-                <AvatarImage src={worker.avatar || undefined} alt={worker.name} />
-                <AvatarFallback className="bg-primary/10 text-primary text-xl">
-                  {worker.name.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-lg">{worker.name}</h3>
-                  {worker.isVerified && (
-                    <ShieldCheck className="h-4 w-4 text-primary" />
-                  )}
-                </div>
-                <div className="text-sm text-muted-foreground font-medium">
-                  {worker.categoryName}
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-500 px-2 py-0.5 rounded-md text-sm font-semibold">
-                <Star className="h-3.5 w-3.5 fill-current" />
-                <span>{worker.rating.toFixed(1)}</span>
-                <span className="text-amber-600/60 dark:text-amber-500/60 font-normal ml-0.5">({worker.reviewCount})</span>
-              </div>
-              {worker.isAvailable ? (
-                <Badge variant="outline" className="bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-50">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
-                  Available
-                </Badge>
-              ) : (
-                <Badge variant="outline" className="bg-muted text-muted-foreground hover:bg-muted">
-                  Busy
-                </Badge>
-              )}
-            </div>
-          </div>
-
-          {worker.bio && (
-            <p className="mt-4 text-sm text-muted-foreground line-clamp-2">
-              {worker.bio}
-            </p>
-          )}
-
-          <div className="mt-6 flex items-center gap-4 text-sm text-muted-foreground border-t border-border pt-4">
-            <div className="flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 shrink-0" />
-              <span className="truncate">{worker.area ? `${worker.area}, ` : ''}{worker.city}</span>
-            </div>
-            {worker.experience && (
-              <div className="flex items-center gap-1.5">
-                <Clock className="h-4 w-4 shrink-0" />
-                <span>{worker.experience} yrs exp</span>
-              </div>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay: index * 0.07, ease: [0.25, 0.46, 0.45, 0.94] }}
+      whileHover={{ y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
+      className="group bg-white rounded-2xl border border-border/70 shadow-xs hover:shadow-md transition-shadow duration-300 overflow-hidden"
+    >
+      <div className="p-5">
+        {/* Top row: avatar + name + badges */}
+        <div className="flex items-start gap-4">
+          <div className="relative shrink-0">
+            <Avatar className="h-14 w-14 rounded-xl border border-border/50">
+              <AvatarImage src={worker.avatar || undefined} alt={worker.name} className="object-cover" />
+              <AvatarFallback className="rounded-xl bg-primary/10 text-primary text-lg font-bold">
+                {worker.name.charAt(0)}
+              </AvatarFallback>
+            </Avatar>
+            {worker.isAvailable && (
+              <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 border-2 border-white" />
             )}
           </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <h3 className="font-semibold text-base text-foreground truncate">{worker.name}</h3>
+              {worker.isVerified && (
+                <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground font-medium">{worker.categoryName}</p>
+          </div>
+
+          {/* Rating pill */}
+          <div className="flex items-center gap-1 bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0">
+            <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+            <span>{worker.rating.toFixed(1)}</span>
+            <span className="text-amber-500/60 font-normal">({worker.reviewCount})</span>
+          </div>
         </div>
-        
-        <div className="flex items-center justify-end p-4 bg-muted/50 border-t border-border">
-          <Link href={`/workers/${worker.id}`}>
-            <Button size="sm" className="rounded-full shadow-sm hover-elevate">
-              View Profile
-            </Button>
-          </Link>
+
+        {/* Bio */}
+        {worker.bio && (
+          <p className="mt-3.5 text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+            {worker.bio}
+          </p>
+        )}
+
+        {/* Meta row */}
+        <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{worker.area ? `${worker.area}, ` : ''}{worker.city}</span>
+          </div>
+          {worker.experience && (
+            <div className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 shrink-0" />
+              <span>{worker.experience} yrs exp</span>
+            </div>
+          )}
+          {!worker.isAvailable && (
+            <Badge variant="outline" className="ml-auto text-xs bg-muted/50 text-muted-foreground border-border/50 py-0">
+              Busy
+            </Badge>
+          )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Footer */}
+      <div className="px-5 py-3.5 bg-muted/40 border-t border-border/50 flex items-center justify-between">
+        <span className="text-xs text-muted-foreground font-medium">
+          {worker.completedJobs ?? 0} jobs done
+        </span>
+        <Link href={`/workers/${worker.id}`}>
+          <Button
+            size="sm"
+            className="rounded-xl h-8 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 shadow-sm"
+          >
+            View Profile
+          </Button>
+        </Link>
+      </div>
+    </motion.div>
   );
 }

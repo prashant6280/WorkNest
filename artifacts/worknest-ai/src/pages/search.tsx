@@ -1,110 +1,120 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearch } from 'wouter';
 import { DefaultLayout } from '@/components/layout/default-layout';
 import { useListWorkers, useListCategories } from '@workspace/api-client-react';
 import { WorkerCard } from '@/components/worker-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Filter, X, Star } from 'lucide-react';
+import { Search, Filter, X, Star, SlidersHorizontal } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useDebounce } from '@/hooks/use-debounce';
 
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.06 } },
+};
+
+const itemFade = {
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.25, 0.46, 0.45, 0.94] } },
+};
+
 export default function SearchPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const debouncedSearch = useDebounce(searchQuery, 500);
-  
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const searchStr = useSearch();
+  const params = new URLSearchParams(searchStr);
+
+  const [searchQuery, setSearchQuery] = useState(params.get('q') || '');
+  const debouncedSearch = useDebounce(searchQuery, 400);
+  const [categoryId, setCategoryId] = useState<number | null>(
+    params.get('category') ? Number(params.get('category')) : null
+  );
   const [minRating, setMinRating] = useState<number>(0);
-  const [maxPrice, setMaxPrice] = useState<number>(500);
-  
-  // Extract category from URL if present
-  // ... omitting URL parsing for brevity, we can just use the state directly for now
-  
+
   const { data: categories } = useListCategories();
-  
-  const { data: workersData, isLoading: loadingWorkers } = useListWorkers({
-    search: debouncedSearch || undefined,
-    categoryId: categoryId,
-    minRating: minRating > 0 ? minRating : undefined,
-    maxPrice: maxPrice < 500 ? maxPrice : undefined,
-    limit: 20
-  }, {
-    query: {
-      keepPreviousData: true
-    }
-  });
+
+  const { data: workersData, isLoading } = useListWorkers(
+    {
+      search: debouncedSearch || undefined,
+      categoryId: categoryId ?? undefined,
+      minRating: minRating > 0 ? minRating : undefined,
+      limit: 20,
+    },
+    { query: { keepPreviousData: true } }
+  );
 
   const clearFilters = () => {
     setCategoryId(null);
     setMinRating(0);
-    setMaxPrice(500);
     setSearchQuery('');
   };
 
-  const hasActiveFilters = categoryId !== null || minRating > 0 || maxPrice < 500 || searchQuery !== '';
+  const hasFilters = categoryId !== null || minRating > 0 || searchQuery !== '';
 
   const FilterContent = () => (
-    <div className="space-y-8">
+    <div className="space-y-7">
+      {/* Categories */}
       <div>
-        <h3 className="text-sm font-semibold mb-3">Categories</h3>
+        <h3 className="text-sm font-semibold text-foreground mb-3">Category</h3>
         <div className="flex flex-wrap gap-2">
-          <Badge 
-            variant={categoryId === null ? "default" : "outline"} 
-            className="cursor-pointer"
+          <button
             onClick={() => setCategoryId(null)}
+            className={`px-3 py-1.5 rounded-xl text-sm font-medium border transition-all ${
+              categoryId === null
+                ? 'bg-primary text-white border-primary shadow-sm'
+                : 'bg-white border-border/70 text-muted-foreground hover:border-primary/50 hover:text-foreground'
+            }`}
           >
             All
-          </Badge>
-          {categories?.map(cat => (
-            <Badge 
-              key={cat.id} 
-              variant={categoryId === cat.id ? "default" : "outline"}
-              className="cursor-pointer"
+          </button>
+          {categories?.map((cat) => (
+            <button
+              key={cat.id}
               onClick={() => setCategoryId(cat.id)}
+              className={`px-3 py-1.5 rounded-xl text-sm font-medium border transition-all ${
+                categoryId === cat.id
+                  ? 'bg-primary text-white border-primary shadow-sm'
+                  : 'bg-white border-border/70 text-muted-foreground hover:border-primary/50 hover:text-foreground'
+              }`}
             >
               {cat.name}
-            </Badge>
+            </button>
           ))}
         </div>
       </div>
 
+      {/* Rating */}
       <div>
-        <div className="flex justify-between items-center mb-3">
-          <h3 className="text-sm font-semibold">Maximum Hourly Rate</h3>
-          <span className="text-sm text-muted-foreground">${maxPrice}</span>
-        </div>
-        <Slider 
-          value={[maxPrice]} 
-          max={500} 
-          step={10} 
-          onValueChange={(val) => setMaxPrice(val[0])}
-        />
-      </div>
-
-      <div>
-        <h3 className="text-sm font-semibold mb-3">Minimum Rating</h3>
-        <div className="space-y-2">
-          {[4, 3, 2, 0].map(rating => (
-            <div 
-              key={rating} 
-              className={`flex items-center gap-2 cursor-pointer p-2 rounded-md hover:bg-muted/50 transition-colors ${minRating === rating ? 'bg-muted font-medium' : ''}`}
+        <h3 className="text-sm font-semibold text-foreground mb-3">Minimum Rating</h3>
+        <div className="space-y-1.5">
+          {[0, 4, 3, 2].map((rating) => (
+            <button
+              key={rating}
               onClick={() => setMinRating(rating)}
+              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all border ${
+                minRating === rating
+                  ? 'bg-primary/8 border-primary/30 text-foreground font-medium'
+                  : 'border-transparent hover:bg-muted/60 text-muted-foreground'
+              }`}
             >
               {rating === 0 ? (
-                <span className="text-sm">Any rating</span>
+                <span>Any rating</span>
               ) : (
                 <>
                   <div className="flex">
-                    {Array.from({length: 5}).map((_, i) => (
-                      <Star key={i} className={`h-4 w-4 ${i < rating ? 'text-amber-500 fill-amber-500' : 'text-muted-foreground/30'}`} />
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-3.5 w-3.5 ${i < rating ? 'text-amber-500 fill-amber-500' : 'text-border'}`}
+                      />
                     ))}
                   </div>
-                  <span className="text-sm">& Up</span>
+                  <span>{rating}.0 & up</span>
                 </>
               )}
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -113,115 +123,158 @@ export default function SearchPage() {
 
   return (
     <DefaultLayout>
-      <div className="border-b border-border bg-card">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row gap-4">
+      {/* Search bar header */}
+      <div className="bg-white border-b border-border/60 sticky top-16 z-30">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex gap-3">
             <div className="relative flex-1">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <Input 
-                type="search" 
-                placeholder="Search for professionals by name, skill, or keyword..." 
-                className="h-12 pl-10 bg-background"
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Search by name, skill or keyword…"
+                className="h-11 pl-10 rounded-xl border-border/70 bg-white"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <div className="flex gap-2">
-              <Sheet>
-                <SheetTrigger asChild>
-                  <Button variant="outline" className="h-12 px-4 md:hidden">
-                    <Filter className="h-5 w-5 mr-2" />
-                    Filters
-                    {hasActiveFilters && <span className="ml-2 w-2 h-2 rounded-full bg-primary" />}
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="right" className="w-full sm:w-[400px]">
-                  <SheetHeader>
-                    <SheetTitle>Filters</SheetTitle>
-                  </SheetHeader>
-                  <div className="py-6">
-                    <FilterContent />
+            {/* Mobile filter button */}
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" className="h-11 px-4 rounded-xl border-border/70 md:hidden gap-2">
+                  <SlidersHorizontal className="h-4 w-4" />
+                  <span>Filters</span>
+                  {hasFilters && <span className="h-2 w-2 rounded-full bg-primary" />}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-full sm:w-[380px]">
+                <SheetHeader className="mb-6">
+                  <SheetTitle>Filters</SheetTitle>
+                </SheetHeader>
+                <FilterContent />
+                {hasFilters && (
+                  <div className="absolute bottom-6 left-6 right-6">
+                    <Button variant="outline" className="w-full rounded-xl" onClick={clearFilters}>
+                      Clear all filters
+                    </Button>
                   </div>
-                  {hasActiveFilters && (
-                    <div className="absolute bottom-6 left-6 right-6">
-                      <Button variant="outline" className="w-full" onClick={clearFilters}>
-                        Clear all filters
-                      </Button>
-                    </div>
-                  )}
-                </SheetContent>
-              </Sheet>
-            </div>
+                )}
+              </SheetContent>
+            </Sheet>
           </div>
+
+          {/* Active filter chips */}
+          <AnimatePresence>
+            {hasFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                animate={{ opacity: 1, height: 'auto', marginTop: 10 }}
+                exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                className="flex flex-wrap gap-2 overflow-hidden"
+              >
+                {categoryId !== null && categories && (
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full cursor-pointer gap-1.5 pr-2 hover:bg-primary/10"
+                    onClick={() => setCategoryId(null)}
+                  >
+                    {categories.find((c) => c.id === categoryId)?.name}
+                    <X className="h-3 w-3" />
+                  </Badge>
+                )}
+                {minRating > 0 && (
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full cursor-pointer gap-1.5 pr-2 hover:bg-primary/10"
+                    onClick={() => setMinRating(0)}
+                  >
+                    {minRating}★ & up
+                    <X className="h-3 w-3" />
+                  </Badge>
+                )}
+                {searchQuery && (
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full cursor-pointer gap-1.5 pr-2 hover:bg-primary/10"
+                    onClick={() => setSearchQuery('')}
+                  >
+                    "{searchQuery}"
+                    <X className="h-3 w-3" />
+                  </Badge>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
-        {/* Desktop Sidebar Filters */}
-        <div className="hidden md:block w-64 shrink-0">
-          <div className="sticky top-24">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-bold">Filters</h2>
-              {hasActiveFilters && (
-                <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs h-8 text-muted-foreground">
-                  <X className="h-3 w-3 mr-1" /> Clear
-                </Button>
+        {/* Desktop sidebar */}
+        <aside className="hidden md:block w-60 shrink-0">
+          <div className="sticky top-36">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="font-semibold text-foreground flex items-center gap-2">
+                <Filter className="h-4 w-4" /> Filters
+              </h2>
+              {hasFilters && (
+                <button onClick={clearFilters} className="text-xs text-primary hover:underline">
+                  Clear all
+                </button>
               )}
             </div>
             <FilterContent />
           </div>
-        </div>
+        </aside>
 
         {/* Results */}
-        <div className="flex-1">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">
-              {loadingWorkers ? (
-                <Skeleton className="h-7 w-32" />
+        <div className="flex-1 min-w-0">
+          <div className="mb-5 flex items-center justify-between">
+            <div className="text-sm font-medium text-muted-foreground">
+              {isLoading ? (
+                <Skeleton className="h-5 w-32" />
               ) : (
-                `${workersData?.total || 0} Professional${workersData?.total === 1 ? '' : 's'}`
+                <>
+                  <span className="text-foreground font-semibold text-base">{workersData?.total ?? 0}</span>
+                  {' '}professional{workersData?.total !== 1 ? 's' : ''} found
+                </>
               )}
-            </h2>
+            </div>
           </div>
 
-          {loadingWorkers ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {isLoading ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-[280px] rounded-2xl bg-card border border-border p-6 flex flex-col gap-4">
-                  <div className="flex gap-4">
-                    <Skeleton className="h-16 w-16 rounded-full" />
-                    <div className="space-y-2 flex-1">
-                      <Skeleton className="h-6 w-1/2" />
-                      <Skeleton className="h-4 w-1/3" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-16 w-full mt-2" />
-                  <div className="mt-auto border-t border-border pt-4 flex justify-between">
-                    <Skeleton className="h-8 w-20" />
-                    <Skeleton className="h-8 w-24 rounded-full" />
-                  </div>
-                </div>
+                <div key={i} className="h-52 rounded-2xl bg-white border border-border/50 animate-pulse" />
               ))}
             </div>
           ) : workersData?.workers && workersData.workers.length > 0 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {workersData.workers.map(worker => (
-                <WorkerCard key={worker.id} worker={worker} />
+            <motion.div
+              key={`${debouncedSearch}-${categoryId}-${minRating}`}
+              initial="hidden"
+              animate="show"
+              variants={stagger}
+              className="grid grid-cols-1 lg:grid-cols-2 gap-5"
+            >
+              {workersData.workers.map((worker, i) => (
+                <motion.div key={worker.id} variants={itemFade}>
+                  <WorkerCard worker={worker} index={i} />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           ) : (
-            <div className="text-center py-20 px-4 bg-card rounded-2xl border border-border border-dashed">
-              <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
-                <Search className="h-8 w-8 text-muted-foreground" />
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center py-20 px-6 bg-white rounded-2xl border border-dashed border-border"
+            >
+              <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-muted mb-4">
+                <Search className="h-7 w-7 text-muted-foreground" />
               </div>
-              <h3 className="text-xl font-semibold mb-2">No professionals found</h3>
-              <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                We couldn't find anyone matching your current filters. Try adjusting your search criteria or clearing filters.
+              <h3 className="text-lg font-semibold mb-2">No professionals found</h3>
+              <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
+                Try adjusting your filters or searching with different keywords.
               </p>
-              <Button onClick={clearFilters}>Clear all filters</Button>
-            </div>
+              <Button onClick={clearFilters} className="rounded-xl">Clear filters</Button>
+            </motion.div>
           )}
         </div>
       </div>
