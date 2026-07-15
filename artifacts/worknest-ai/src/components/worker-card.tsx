@@ -1,6 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Star, MapPin, Clock, ShieldCheck } from 'lucide-react';
+import { Star, MapPin, Clock, ShieldCheck, Phone, MessageCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
@@ -13,6 +12,10 @@ interface WorkerCardProps {
 }
 
 export function WorkerCard({ worker, index = 0 }: WorkerCardProps) {
+  const whatsappUrl = worker.whatsapp
+    ? `https://wa.me/91${worker.whatsapp}?text=Hi%20${encodeURIComponent(worker.name)}%2C%20I%20found%20you%20on%20WorkNest%20and%20need%20a%20${encodeURIComponent(worker.categoryName)}%20service.`
+    : null;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -22,7 +25,7 @@ export function WorkerCard({ worker, index = 0 }: WorkerCardProps) {
       className="group bg-white rounded-2xl border border-border/70 shadow-xs hover:shadow-md transition-shadow duration-300 overflow-hidden"
     >
       <div className="p-5">
-        {/* Top row: avatar + name + badges */}
+        {/* Top row: avatar + name + rating */}
         <div className="flex items-start gap-4">
           <div className="relative shrink-0">
             <Avatar className="h-14 w-14 rounded-xl border border-border/50">
@@ -73,12 +76,35 @@ export function WorkerCard({ worker, index = 0 }: WorkerCardProps) {
               <span>{worker.experience} yrs exp</span>
             </div>
           )}
-          {!worker.isAvailable && (
-            <Badge variant="outline" className="ml-auto text-xs bg-muted/50 text-muted-foreground border-border/50 py-0">
-              Busy
-            </Badge>
-          )}
         </div>
+
+        {/* Quick contact buttons — shown on hover */}
+        {(worker.phone || worker.whatsapp) && (
+          <div className="mt-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            {worker.phone && (
+              <a
+                href={`tel:+91${worker.phone}`}
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/70 text-xs font-medium text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                Call
+              </a>
+            )}
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-white bg-[#25D366] hover:bg-[#20BD5A] transition-all"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                WhatsApp
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Footer */}

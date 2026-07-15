@@ -99,6 +99,18 @@ export interface WorkerSummary {
   isAvailable?: boolean;
   /** @nullable */
   bio?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  whatsapp?: string | null;
+  /** @nullable */
+  instagram?: string | null;
+  /** @nullable */
+  facebook?: string | null;
+  /** @nullable */
+  youtube?: string | null;
+  /** @nullable */
+  website?: string | null;
 }
 
 export interface Review {
@@ -146,6 +158,18 @@ export interface WorkerProfile {
   /** @nullable */
   totalEarnings?: number | null;
   completedJobs?: number;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  whatsapp?: string | null;
+  /** @nullable */
+  instagram?: string | null;
+  /** @nullable */
+  facebook?: string | null;
+  /** @nullable */
+  youtube?: string | null;
+  /** @nullable */
+  website?: string | null;
   recentReviews?: Review[];
 }
 

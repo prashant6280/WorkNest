@@ -24,6 +24,12 @@ export const workersTable = pgTable("workers", {
   completedJobs: integer("completed_jobs").notNull().default(0),
   rating: numeric("rating", { precision: 3, scale: 2 }).notNull().default("0"),
   reviewCount: integer("review_count").notNull().default(0),
+  // Contact & social
+  whatsapp: text("whatsapp"),
+  instagram: text("instagram"),
+  facebook: text("facebook"),
+  youtube: text("youtube"),
+  website: text("website"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

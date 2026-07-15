@@ -44,6 +44,13 @@ function formatWorker(
     workingHoursEnd: w.workingHoursEnd,
     totalEarnings: parseFloat(String(w.totalEarnings)),
     completedJobs: w.completedJobs,
+    // Contact details
+    phone: user.phone ?? null,
+    whatsapp: w.whatsapp ?? null,
+    instagram: w.instagram ?? null,
+    facebook: w.facebook ?? null,
+    youtube: w.youtube ?? null,
+    website: w.website ?? null,
   };
 }
 

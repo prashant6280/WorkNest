@@ -874,6 +874,18 @@ components:
           type: boolean
         bio:
           type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        instagram:
+          type: ["string", "null"]
+        facebook:
+          type: ["string", "null"]
+        youtube:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
 
     WorkerProfile:
       type: object
@@ -925,6 +937,18 @@ components:
           type: ["number", "null"]
         completedJobs:
           type: integer
+        phone:
+          type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        instagram:
+          type: ["string", "null"]
+        facebook:
+          type: ["string", "null"]
+        youtube:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
         recentReviews:
           type: array
           items:
