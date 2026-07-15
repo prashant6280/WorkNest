@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "WorkNest AI"
+version = "1.0.0"
+id = "artifacts/worknest-ai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18323
+
+[services.development]
+run = "pnpm --filter @workspace/worknest-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/worknest-ai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/worknest-ai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18323"
+BASE_PATH = "/"

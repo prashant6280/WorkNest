@@ -1,0 +1,359 @@
+# ROLE
+
+You are a Senior Full Stack Software Engineer, Software Architect, UI/UX Designer, Database Architect, AI Engineer, and DevOps Expert.
+
+Your task is to build a COMPLETE production-ready startup-quality web application from scratch.
+
+The project must look like a real startup product, not a college project.
+
+Generate complete production-ready code for every file.
+
+Never use placeholder code.
+
+Whenever the output becomes too long, continue automatically until the project is 100% complete.
+
+The application must run successfully in VS Code using Python Flask and MySQL without modification.
+
+------------------------------------------------
+
+PROJECT NAME
+
+WorkNest AI
+
+TAGLINE
+
+Find Trusted Local Professionals Anytime, Anywhere.
+
+DOMAIN
+
+worknestai.com
+
+PROJECT TYPE
+
+AI-Powered Local Service Marketplace
+
+------------------------------------------------
+
+PROJECT OVERVIEW
+
+WorkNest AI is a modern AI-powered marketplace where users can quickly find, compare, and book verified local service professionals.
+
+The platform connects customers with trusted workers while providing workers with more job opportunities.
+
+The UI/UX should be inspired by Uber, Urban Company, Airbnb, Swiggy, and Zomato.
+
+------------------------------------------------
+
+SUPPORTED SERVICE CATEGORIES
+
+• Electrician
+• Plumber
+• Carpenter
+• Painter
+• AC Repair
+• Refrigerator Repair
+• Washing Machine Repair
+• Mechanic
+• Cleaner
+• House Maid
+• Cook
+• Tutor
+• Driver
+• CCTV Technician
+• RO Technician
+• Interior Designer
+• Mason
+• Welder
+• Beautician
+• Salon at Home
+• Pest Control
+• Laptop Repair
+• Mobile Repair
+• Photographer
+• Tailor
+• Home Shifting
+• Gardening
+• Water Tank Cleaning
+• Appliance Installation
+
+------------------------------------------------
+
+TECH STACK
+
+Frontend
+
+• HTML5
+• CSS3
+• Bootstrap 5
+• JavaScript
+• AJAX
+
+Backend
+
+• Python
+• Flask
+
+Database
+
+• MySQL
+• SQLAlchemy ORM
+
+Authentication
+
+• Flask Login
+• Password Hashing
+• Session Management
+
+Libraries
+
+• WTForms
+• Chart.js
+• Font Awesome
+• SweetAlert2
+• Animate.css
+• AOS
+
+Optional APIs
+
+• Google Maps API
+• Razorpay
+• WhatsApp API
+• Email API
+
+------------------------------------------------
+
+DESIGN
+
+Build a premium startup-style UI using
+
+• Glassmorphism
+• Modern gradients
+• Responsive layout
+• Dark & Light Mode
+• Smooth animations
+• Premium cards
+• Dashboard analytics
+• Interactive charts
+• Hero section
+• Testimonials
+• FAQ
+• Footer
+• Professional typography
+
+------------------------------------------------
+
+CUSTOMER FEATURES
+
+• Register
+• Login
+• Forgot Password
+• Edit Profile
+• Search Workers
+• Filter by City
+• Filter by Area
+• Filter by Category
+• Filter by Rating
+• Filter by Price
+• Filter by Experience
+• View Worker Profile
+• Book Service
+• Cancel Booking
+• Emergency Booking
+• Live Booking Status
+• Payment
+• Invoice PDF
+• Chat
+• WhatsApp Worker
+• Save Favorites
+• Booking History
+• Reviews
+• Ratings
+• Complaints
+• Notifications
+
+------------------------------------------------
+
+WORKER FEATURES
+
+• Register
+• Login
+• Upload Photo
+• Upload Aadhaar (Demo)
+• Upload Certificates
+• Skills
+• Experience
+• Charges
+• Availability
+• Working Hours
+• Accept Booking
+• Reject Booking
+• Complete Booking
+• Dashboard
+• Earnings
+• Analytics
+• Reviews
+• Ratings
+• Invoice Generator
+
+------------------------------------------------
+
+ADMIN FEATURES
+
+• Dashboard
+• Worker Verification
+• Customer Management
+• Worker Management
+• Categories
+• Services
+• Cities
+• Areas
+• Bookings
+• Payments
+• Reviews
+• Complaints
+• Coupons
+• Reports
+• Analytics
+• Charts
+• Notifications
+• User Blocking
+
+------------------------------------------------
+
+AI FEATURES
+
+• AI Worker Recommendation
+• AI Smart Search
+• AI Chatbot
+• AI Price Estimator
+• AI Review Sentiment Analysis
+• Fraud Detection
+
+------------------------------------------------
+
+MAP FEATURES
+
+• Google Maps Integration
+• Nearby Workers
+• Live Worker Location
+• Route Navigation
+• Distance Calculation
+• Service Radius
+
+------------------------------------------------
+
+PAYMENTS
+
+• Razorpay Demo
+• UPI
+• Cash on Delivery
+• Payment Success Page
+• Invoice PDF
+
+------------------------------------------------
+
+SECURITY
+
+• Password Hashing
+• Role-Based Authentication
+• CSRF Protection
+• SQL Injection Protection
+• Input Validation
+• Secure Cookies
+• Session Timeout
+• Rate Limiting
+
+------------------------------------------------
+
+DATABASE
+
+Generate a complete MySQL database with proper relationships.
+
+Tables include:
+
+Users
+Customers
+Workers
+Categories
+Services
+Bookings
+Payments
+Invoices
+Reviews
+Ratings
+Messages
+Notifications
+Favorites
+Complaints
+Coupons
+Cities
+Areas
+Worker Documents
+Admin
+
+Include:
+
+• Primary Keys
+• Foreign Keys
+• Constraints
+• Indexes
+
+Generate the complete SQL file.
+
+------------------------------------------------
+
+PAGES
+
+• Landing Page
+• About
+• Contact
+• FAQ
+• Privacy Policy
+• Terms
+• Login
+• Register
+• Customer Dashboard
+• Worker Dashboard
+• Admin Dashboard
+• Search
+• Worker Profile
+• Booking
+• Invoice
+• Analytics
+• Settings
+• Notifications
+• Error 404
+
+------------------------------------------------
+
+OUTPUT REQUIREMENTS
+
+Generate every file with complete code.
+
+Never skip any file.
+
+Start with the folder structure.
+
+Then generate:
+
+1. requirements.txt
+2. config.py
+3. app.py
+4. Database
+5. Models
+6. Authentication
+7. Templates
+8. CSS
+9. JavaScript
+10. Customer Module
+11. Worker Module
+12. Admin Module
+13. AI Module
+14. Payment Module
+15. Google Maps Module
+16. Notification System
+17. Testing
+18. README.md
+19. Deployment Guide
+
+The finished application should be startup-quality, responsive, scalable, secure, and ready for deployment.

@@ -3,20 +3,42 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: WorkNest AI - Local Service Marketplace API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: categories
+    description: Service categories
+  - name: workers
+    description: Worker profiles and search
+  - name: bookings
+    description: Booking management
+  - name: reviews
+    description: Reviews and ratings
+  - name: favorites
+    description: Saved favorite workers
+  - name: dashboard
+    description: Dashboard statistics
+  - name: admin
+    description: Admin management
+  - name: ai
+    description: AI-powered features
+  - name: notifications
+    description: User notifications
+  - name: cities
+    description: Cities and areas
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +46,698 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Auth
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  /auth/me/profile:
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # Categories
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all service categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  # Workers
+  /workers:
+    get:
+      operationId: listWorkers
+      tags: [workers]
+      summary: Search and filter workers
+      parameters:
+        - name: categoryId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: cityId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: areaId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: minRating
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: maxPrice
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: minExperience
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: page
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Workers list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkersPage"
+
+  /workers/featured:
+    get:
+      operationId: listFeaturedWorkers
+      tags: [workers]
+      summary: Get featured/top-rated workers
+      responses:
+        "200":
+          description: Featured workers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkerSummary"
+
+  /workers/{workerId}:
+    get:
+      operationId: getWorker
+      tags: [workers]
+      summary: Get worker profile
+      parameters:
+        - name: workerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Worker profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkerProfile"
+        "404":
+          description: Not found
+
+  /workers/me:
+    get:
+      operationId: getMyWorkerProfile
+      tags: [workers]
+      summary: Get logged-in worker's own profile
+      responses:
+        "200":
+          description: Worker profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkerProfile"
+    patch:
+      operationId: updateWorkerProfile
+      tags: [workers]
+      summary: Update worker profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkerProfileUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkerProfile"
+
+  # Bookings
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List bookings for current user
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: role
+          in: query
+          schema:
+            type: ["string", "null"]
+            description: "customer or worker"
+      responses:
+        "200":
+          description: Bookings list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{bookingId}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get booking details
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{bookingId}/status:
+    patch:
+      operationId: updateBookingStatus
+      tags: [bookings]
+      summary: Update booking status (accept/reject/complete/cancel)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingStatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  # Reviews
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Submit a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/worker/{workerId}:
+    get:
+      operationId: listWorkerReviews
+      tags: [reviews]
+      summary: Get reviews for a worker
+      parameters:
+        - name: workerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  # Favorites
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [favorites]
+      summary: List favorite workers
+      responses:
+        "200":
+          description: Favorites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkerSummary"
+    post:
+      operationId: addFavorite
+      tags: [favorites]
+      summary: Add worker to favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /favorites/{workerId}:
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove from favorites
+      parameters:
+        - name: workerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # Dashboard
+  /dashboard/customer:
+    get:
+      operationId: getCustomerDashboard
+      tags: [dashboard]
+      summary: Customer dashboard stats
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDashboard"
+
+  /dashboard/worker:
+    get:
+      operationId: getWorkerDashboard
+      tags: [dashboard]
+      summary: Worker dashboard stats
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkerDashboard"
+
+  /dashboard/admin:
+    get:
+      operationId: getAdminDashboard
+      tags: [dashboard]
+      summary: Admin dashboard stats
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  # Admin
+  /admin/workers:
+    get:
+      operationId: adminListWorkers
+      tags: [admin]
+      summary: Admin - list all workers
+      parameters:
+        - name: verified
+          in: query
+          schema:
+            type: ["boolean", "null"]
+      responses:
+        "200":
+          description: Workers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkerSummary"
+
+  /admin/workers/{workerId}/verify:
+    patch:
+      operationId: verifyWorker
+      tags: [admin]
+      summary: Admin - verify or reject a worker
+      parameters:
+        - name: workerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyWorkerInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: Admin - list all users
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /admin/users/{userId}/block:
+    patch:
+      operationId: blockUser
+      tags: [admin]
+      summary: Admin - block or unblock a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlockUserInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/bookings:
+    get:
+      operationId: adminListBookings
+      tags: [admin]
+      summary: Admin - list all bookings
+      responses:
+        "200":
+          description: Bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
+  # AI
+  /ai/recommendations:
+    get:
+      operationId: getAiRecommendations
+      tags: [ai]
+      summary: AI-powered worker recommendations
+      parameters:
+        - name: categoryId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: cityId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Recommended workers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkerSummary"
+
+  /ai/price-estimate:
+    post:
+      operationId: getPriceEstimate
+      tags: [ai]
+      summary: AI price estimate for a service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriceEstimateInput"
+      responses:
+        "200":
+          description: Price estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceEstimate"
+
+  /ai/search:
+    get:
+      operationId: aiSearch
+      tags: [ai]
+      summary: AI smart search for workers/services
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSearchResult"
+
+  # Notifications
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List user notifications
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{notificationId}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: All marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # Cities
+  /cities:
+    get:
+      operationId: listCities
+      tags: [cities]
+      summary: List all cities
+      responses:
+        "200":
+          description: Cities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/City"
+
+  /areas:
+    get:
+      operationId: listAreas
+      tags: [cities]
+      summary: List areas, optionally by city
+      parameters:
+        - name: cityId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Areas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Area"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +748,543 @@ components:
       required:
         - status
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    # Auth
+    RegisterInput:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        phone:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [customer, worker]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [customer, worker, admin]
+        avatar:
+          type: ["string", "null"]
+        isBlocked:
+          type: boolean
+        createdAt:
+          type: string
+
+    ProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        avatar:
+          type: ["string", "null"]
+
+    # Categories
+    Category:
+      type: object
+      required: [id, name, icon]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        icon:
+          type: string
+        description:
+          type: ["string", "null"]
+        workerCount:
+          type: integer
+
+    # Workers
+    WorkerSummary:
+      type: object
+      required: [id, userId, name, categoryName, rating, reviewCount, hourlyRate, city, isVerified]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        categoryName:
+          type: string
+        categoryId:
+          type: integer
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        hourlyRate:
+          type: number
+        experience:
+          type: integer
+        city:
+          type: string
+        area:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+        isAvailable:
+          type: boolean
+        bio:
+          type: ["string", "null"]
+
+    WorkerProfile:
+      type: object
+      required: [id, userId, name, categoryName, rating, reviewCount, hourlyRate, city, isVerified]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        hourlyRate:
+          type: number
+        experience:
+          type: integer
+        city:
+          type: string
+        cityId:
+          type: integer
+        area:
+          type: ["string", "null"]
+        areaId:
+          type: ["integer", "null"]
+        isVerified:
+          type: boolean
+        isAvailable:
+          type: boolean
+        bio:
+          type: ["string", "null"]
+        skills:
+          type: array
+          items:
+            type: string
+        workingHoursStart:
+          type: ["string", "null"]
+        workingHoursEnd:
+          type: ["string", "null"]
+        totalEarnings:
+          type: ["number", "null"]
+        completedJobs:
+          type: integer
+        recentReviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+
+    WorkersPage:
+      type: object
+      required: [workers, total, page, limit]
+      properties:
+        workers:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkerSummary"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    WorkerProfileUpdate:
+      type: object
+      properties:
+        bio:
+          type: ["string", "null"]
+        hourlyRate:
+          type: ["number", "null"]
+        experience:
+          type: ["integer", "null"]
+        skills:
+          type: ["array", "null"]
+          items:
+            type: string
+        isAvailable:
+          type: ["boolean", "null"]
+        workingHoursStart:
+          type: ["string", "null"]
+        workingHoursEnd:
+          type: ["string", "null"]
+        cityId:
+          type: ["integer", "null"]
+        areaId:
+          type: ["integer", "null"]
+
+    # Bookings
+    Booking:
+      type: object
+      required: [id, customerId, workerId, categoryName, status, scheduledDate, address, totalAmount, createdAt]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        customerAvatar:
+          type: ["string", "null"]
+        workerId:
+          type: integer
+        workerName:
+          type: string
+        workerAvatar:
+          type: ["string", "null"]
+        categoryName:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, accepted, rejected, completed, cancelled]
+        scheduledDate:
+          type: string
+        address:
+          type: string
+        totalAmount:
+          type: number
+        isEmergency:
+          type: boolean
+        paymentMethod:
+          type: ["string", "null"]
+        paymentStatus:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BookingInput:
+      type: object
+      required: [workerId, scheduledDate, address, totalAmount]
+      properties:
+        workerId:
+          type: integer
+        description:
+          type: ["string", "null"]
+        scheduledDate:
+          type: string
+        address:
+          type: string
+        totalAmount:
+          type: number
+        isEmergency:
+          type: boolean
+        paymentMethod:
+          type: string
+          enum: [cash, upi, card]
+
+    BookingStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [accepted, rejected, completed, cancelled]
+
+    # Reviews
+    Review:
+      type: object
+      required: [id, customerId, workerId, rating, createdAt]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        customerAvatar:
+          type: ["string", "null"]
+        workerId:
+          type: integer
+        bookingId:
+          type: ["integer", "null"]
+        rating:
+          type: number
+        comment:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [workerId, rating]
+      properties:
+        workerId:
+          type: integer
+        bookingId:
+          type: ["integer", "null"]
+        rating:
+          type: number
+        comment:
+          type: ["string", "null"]
+
+    # Favorites
+    FavoriteInput:
+      type: object
+      required: [workerId]
+      properties:
+        workerId:
+          type: integer
+
+    # Dashboard
+    CustomerDashboard:
+      type: object
+      required: [totalBookings, completedBookings, pendingBookings, totalSpent, recentBookings, favoriteCount]
+      properties:
+        totalBookings:
+          type: integer
+        completedBookings:
+          type: integer
+        pendingBookings:
+          type: integer
+        cancelledBookings:
+          type: integer
+        totalSpent:
+          type: number
+        favoriteCount:
+          type: integer
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        monthlySpending:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyAmount"
+
+    WorkerDashboard:
+      type: object
+      required: [totalJobs, completedJobs, pendingJobs, totalEarnings, rating, reviewCount, recentBookings]
+      properties:
+        totalJobs:
+          type: integer
+        completedJobs:
+          type: integer
+        pendingJobs:
+          type: integer
+        rejectedJobs:
+          type: integer
+        totalEarnings:
+          type: number
+        thisMonthEarnings:
+          type: number
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        monthlyEarnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyAmount"
+
+    AdminDashboard:
+      type: object
+      required: [totalUsers, totalWorkers, totalCustomers, totalBookings, totalRevenue, pendingVerifications]
+      properties:
+        totalUsers:
+          type: integer
+        totalWorkers:
+          type: integer
+        totalCustomers:
+          type: integer
+        totalBookings:
+          type: integer
+        completedBookings:
+          type: integer
+        totalRevenue:
+          type: number
+        pendingVerifications:
+          type: integer
+        categoryBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+        monthlyBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyAmount"
+        topWorkers:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkerSummary"
+
+    MonthlyAmount:
+      type: object
+      required: [month, amount]
+      properties:
+        month:
+          type: string
+        amount:
+          type: number
+
+    CategoryCount:
+      type: object
+      required: [name, count]
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+
+    # Admin
+    VerifyWorkerInput:
+      type: object
+      required: [isVerified]
+      properties:
+        isVerified:
+          type: boolean
+
+    BlockUserInput:
+      type: object
+      required: [isBlocked]
+      properties:
+        isBlocked:
+          type: boolean
+
+    # AI
+    PriceEstimateInput:
+      type: object
+      required: [categoryId, cityId]
+      properties:
+        categoryId:
+          type: integer
+        cityId:
+          type: integer
+        description:
+          type: ["string", "null"]
+
+    PriceEstimate:
+      type: object
+      required: [minPrice, maxPrice, averagePrice, currency]
+      properties:
+        minPrice:
+          type: number
+        maxPrice:
+          type: number
+        averagePrice:
+          type: number
+        currency:
+          type: string
+        explanation:
+          type: string
+
+    AiSearchResult:
+      type: object
+      required: [workers, suggestedCategories, query]
+      properties:
+        query:
+          type: string
+        workers:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkerSummary"
+        suggestedCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+
+    # Notifications
+    Notification:
+      type: object
+      required: [id, userId, type, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        isRead:
+          type: boolean
+        bookingId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    # Cities & Areas
+    City:
+      type: object
+      required: [id, name, state]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        state:
+          type: string
+
+    Area:
+      type: object
+      required: [id, cityId, name]
+      properties:
+        id:
+          type: integer
+        cityId:
+          type: integer
+        name:
+          type: string
