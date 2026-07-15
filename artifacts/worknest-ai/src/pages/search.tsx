@@ -1,13 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSearch } from 'wouter';
 import { DefaultLayout } from '@/components/layout/default-layout';
-import { useListWorkers, useListCategories } from '@workspace/api-client-react';
+import { useListWorkers, useListCategories, useListCities, useListAreas } from '@workspace/api-client-react';
 import { WorkerCard } from '@/components/worker-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Filter, X, Star, SlidersHorizontal } from 'lucide-react';
+import { Search, Filter, X, Star, SlidersHorizontal, MapPin, ChevronDown } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -31,33 +31,105 @@ export default function SearchPage() {
   const [categoryId, setCategoryId] = useState<number | null>(
     params.get('category') ? Number(params.get('category')) : null
   );
+  const [cityId, setCityId] = useState<number | null>(
+    params.get('city') ? Number(params.get('city')) : null
+  );
+  const [areaId, setAreaId] = useState<number | null>(
+    params.get('area') ? Number(params.get('area')) : null
+  );
   const [minRating, setMinRating] = useState<number>(0);
 
   const { data: categories } = useListCategories();
+  const { data: cities } = useListCities();
+  const { data: areas } = useListAreas(
+    cityId ? { cityId } : undefined,
+    { query: { enabled: !!cityId } }
+  );
 
   const { data: workersData, isLoading } = useListWorkers(
     {
       search: debouncedSearch || undefined,
       categoryId: categoryId ?? undefined,
+      cityId: cityId ?? undefined,
+      areaId: areaId ?? undefined,
       minRating: minRating > 0 ? minRating : undefined,
-      limit: 20,
+      limit: 50,
     },
     { query: { keepPreviousData: true } }
   );
 
   const clearFilters = () => {
     setCategoryId(null);
+    setCityId(null);
+    setAreaId(null);
     setMinRating(0);
     setSearchQuery('');
   };
 
-  const hasFilters = categoryId !== null || minRating > 0 || searchQuery !== '';
+  const handleCityChange = (id: number | null) => {
+    setCityId(id);
+    setAreaId(null); // reset area when city changes
+  };
+
+  const hasFilters = categoryId !== null || cityId !== null || areaId !== null || minRating > 0 || searchQuery !== '';
+
+  const selectedCity = cities?.find((c) => c.id === cityId);
+  const selectedArea = areas?.find((a) => a.id === areaId);
+  const selectedCategory = categories?.find((c) => c.id === categoryId);
 
   const FilterContent = () => (
     <div className="space-y-7">
+
+      {/* Location — City */}
+      <div>
+        <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-1.5">
+          <MapPin className="h-3.5 w-3.5 text-primary" /> City
+        </h3>
+        <div className="relative">
+          <select
+            value={cityId ?? ''}
+            onChange={(e) => handleCityChange(e.target.value ? Number(e.target.value) : null)}
+            className="w-full appearance-none rounded-xl border border-border/70 bg-white px-3.5 py-2.5 pr-9 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary cursor-pointer"
+          >
+            <option value="">All Cities</option>
+            {cities?.map((city) => (
+              <option key={city.id} value={city.id}>{city.name}</option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        </div>
+      </div>
+
+      {/* Location — Area (only show when city selected) */}
+      <AnimatePresence>
+        {cityId && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <h3 className="text-sm font-semibold text-foreground mb-3">Area / Locality</h3>
+            <div className="relative">
+              <select
+                value={areaId ?? ''}
+                onChange={(e) => setAreaId(e.target.value ? Number(e.target.value) : null)}
+                className="w-full appearance-none rounded-xl border border-border/70 bg-white px-3.5 py-2.5 pr-9 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary cursor-pointer"
+              >
+                <option value="">All Areas</option>
+                {areas?.map((area) => (
+                  <option key={area.id} value={area.id}>{area.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Categories */}
       <div>
-        <h3 className="text-sm font-semibold text-foreground mb-3">Category</h3>
+        <h3 className="text-sm font-semibold text-foreground mb-3">Service Category</h3>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setCategoryId(null)}
@@ -146,13 +218,13 @@ export default function SearchPage() {
                   {hasFilters && <span className="h-2 w-2 rounded-full bg-primary" />}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-full sm:w-[380px]">
+              <SheetContent side="right" className="w-full sm:w-[380px] overflow-y-auto">
                 <SheetHeader className="mb-6">
                   <SheetTitle>Filters</SheetTitle>
                 </SheetHeader>
                 <FilterContent />
                 {hasFilters && (
-                  <div className="absolute bottom-6 left-6 right-6">
+                  <div className="mt-8">
                     <Button variant="outline" className="w-full rounded-xl" onClick={clearFilters}>
                       Clear all filters
                     </Button>
@@ -171,13 +243,34 @@ export default function SearchPage() {
                 exit={{ opacity: 0, height: 0, marginTop: 0 }}
                 className="flex flex-wrap gap-2 overflow-hidden"
               >
-                {categoryId !== null && categories && (
+                {selectedCity && (
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full cursor-pointer gap-1.5 pr-2 hover:bg-primary/10"
+                    onClick={() => handleCityChange(null)}
+                  >
+                    <MapPin className="h-3 w-3" />
+                    {selectedCity.name}
+                    <X className="h-3 w-3" />
+                  </Badge>
+                )}
+                {selectedArea && (
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full cursor-pointer gap-1.5 pr-2 hover:bg-primary/10"
+                    onClick={() => setAreaId(null)}
+                  >
+                    {selectedArea.name}
+                    <X className="h-3 w-3" />
+                  </Badge>
+                )}
+                {selectedCategory && (
                   <Badge
                     variant="secondary"
                     className="rounded-full cursor-pointer gap-1.5 pr-2 hover:bg-primary/10"
                     onClick={() => setCategoryId(null)}
                   >
-                    {categories.find((c) => c.id === categoryId)?.name}
+                    {selectedCategory.name}
                     <X className="h-3 w-3" />
                   </Badge>
                 )}
@@ -201,6 +294,12 @@ export default function SearchPage() {
                     <X className="h-3 w-3" />
                   </Badge>
                 )}
+                <button
+                  onClick={clearFilters}
+                  className="text-xs text-muted-foreground hover:text-primary transition-colors px-1"
+                >
+                  Clear all
+                </button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -209,7 +308,7 @@ export default function SearchPage() {
 
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
         {/* Desktop sidebar */}
-        <aside className="hidden md:block w-60 shrink-0">
+        <aside className="hidden md:block w-64 shrink-0">
           <div className="sticky top-36">
             <div className="flex items-center justify-between mb-5">
               <h2 className="font-semibold text-foreground flex items-center gap-2">
@@ -230,12 +329,15 @@ export default function SearchPage() {
           <div className="mb-5 flex items-center justify-between">
             <div className="text-sm font-medium text-muted-foreground">
               {isLoading ? (
-                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-5 w-40" />
               ) : (
-                <>
+                <span>
                   <span className="text-foreground font-semibold text-base">{workersData?.total ?? 0}</span>
                   {' '}professional{workersData?.total !== 1 ? 's' : ''} found
-                </>
+                  {selectedCity && (
+                    <span className="text-primary"> in {selectedArea ? `${selectedArea.name}, ` : ''}{selectedCity.name}</span>
+                  )}
+                </span>
               )}
             </div>
           </div>
@@ -248,7 +350,7 @@ export default function SearchPage() {
             </div>
           ) : workersData?.workers && workersData.workers.length > 0 ? (
             <motion.div
-              key={`${debouncedSearch}-${categoryId}-${minRating}`}
+              key={`${debouncedSearch}-${categoryId}-${cityId}-${areaId}-${minRating}`}
               initial="hidden"
               animate="show"
               variants={stagger}
@@ -271,7 +373,9 @@ export default function SearchPage() {
               </div>
               <h3 className="text-lg font-semibold mb-2">No professionals found</h3>
               <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
-                Try adjusting your filters or searching with different keywords.
+                {cityId
+                  ? `No workers found in ${selectedArea?.name ?? selectedCity?.name}. Try a different area or category.`
+                  : 'Try adjusting your filters or searching with different keywords.'}
               </p>
               <Button onClick={clearFilters} className="rounded-xl">Clear filters</Button>
             </motion.div>
